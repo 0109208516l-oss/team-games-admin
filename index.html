@@ -140,15 +140,17 @@ function render(){
     const label = {message:'رسالة', word:'كلمة', group:'جروب', user_report:'بلاغ لاعب'};
     list.innerHTML = cache.reports.length ? cache.reports.map(r=>{
       const g = cache.groups.find(x=>x.gid===r.gid);
-      const who = r.target ? ('#' + esc(r.target) + ' ' + esc(r.target_name||'')) : 'مش محدد';
+      const verified = r.verified === true;
+      const who = (verified && r.target) ? ('#' + esc(r.target) + ' ' + esc(r.target_name||'')) : (r.target && !r.msg ? ('#' + esc(r.target) + ' ' + esc(r.target_name||'')) : 'مش محدد');
       const body = r.msg ? ('<div class="quote">«' + esc(r.msg) + '»</div>') : '<div class="meta">بلاغ على الجروب نفسه، مفيش رسالة محددة</div>';
+      const note = r.msg && !verified ? '<div class="meta" style="color:var(--bad)">مش مؤكد: الرسالة مش موجودة في السيرفر (اتشالت بعد ٢٤ ساعة أو رقمها غلط). راجع بنفسك قبل أي حظر.</div>' : '';
       return `<div class="item">
-        <div class="top"><span>${r.game==='ml'?'موبايل ليجندز':'ببجي'} · جروب #${esc(r.gid)}</span><span class="tag ${r.msg?'full':''}">${esc(label[r.reason]||r.reason||'بلاغ')}</span></div>
+        <div class="top"><span>${r.game==='ml'?'موبايل ليجندز':'ببجي'} · جروب #${esc(r.gid)}</span><span class="tag ${verified?'full':'hidden'}">${verified?'مؤكَّد':'غير مؤكد'}</span></div>
         <div class="meta">مُبلَّغ عنه: ${who}${g?(' · صاحب الجروب #'+esc(g.owner_code||'')+' '+esc(g.owner||'')):''}<br>
         من اللاعب #${esc(r.reporter)} ${esc(r.reporter_name||'')} · ${new Date(r.at).toLocaleString('ar-EG')}</div>
-        ${body}
+        ${body}${note}
         <div class="row">
-          ${r.target?`<button class="btn small danger" data-ban="${esc(r.target)}">احظر صاحب الرسالة</button>`:''}
+          ${verified && r.target?`<button class="btn small danger" data-ban="${esc(r.target)}">احظر كاتب الرسالة</button>`:''}
           <button class="btn small ghost" data-close="${esc(r.gid)}">اقفل الجروب</button>
         </div></div>`;
     }).join('') : '<div class="empty">مفيش بلاغات في آخر ٧ أيام</div>';
