@@ -67,11 +67,16 @@ padding:10px 16px;border-radius:999px;font-size:13px;font-weight:700;opacity:0;t
       <div style="font-weight:800;font-size:14px;margin-bottom:8px">حظر لاعب بكوده</div>
       <div class="row">
         <input class="field" id="banCode" inputmode="numeric" maxlength="6" placeholder="كود اللاعب (٦ أرقام)">
-        <input class="field" id="banHours" inputmode="numeric" value="72" style="max-width:90px">
+        <select class="field" id="banHours" style="max-width:130px">
+          <option value="0">دائم</option>
+          <option value="24">٢٤ ساعة</option>
+          <option value="72">٣ أيام</option>
+          <option value="168">أسبوع</option>
+        </select>
       </div>
       <div style="height:8px"></div>
-      <button class="btn danger" id="banBtn">حظر (ساعات)</button>
-      <p class="small" style="margin-top:8px">الحظر بيمنع الكود والجهاز، وبيتسجل معاه الـIP للمراجعة.</p>
+      <button class="btn danger" id="banBtn">حظر</button>
+      <p class="small" style="margin-top:8px">الحظر بيمنع الكود والجهاز (بصمة الجهاز)، وبيتسجل معاه الـIP للمراجعة. «دائم» = مفيش تاريخ انتهاء.</p>
     </div>
     <div id="list"></div>
   </div>
@@ -174,9 +179,9 @@ $('#loginBtn').addEventListener('click', async ()=>{
 
 $('#banBtn').addEventListener('click', async ()=>{
   const code=($('#banCode').value||'').replace(/[^0-9]/g,'').trim();
-  const hours=parseInt($('#banHours').value||'72',10)||72;
+  const hours=parseInt($('#banHours').value||'0',10)||0;
   if(code.length<4){ toast('اكتب كود اللاعب'); return; }
-  try{ const r=await admin('ban',{code:code,hours:hours,reason:'admin'}); toast('اتحظر #'+code); $('#banCode').value=''; await load(); }
+  try{ const r=await admin('ban',{code:code,hours:hours,permanent:hours<=0,reason:'admin'}); toast((hours<=0?'اتحظر دائمًا #':'اتحظر #')+code+(r&&r.fingerprint?' (بالجهاز كمان)':'')); $('#banCode').value=''; await load(); }
   catch(e){ toast('مفيش لاعب بالكود ده'); }
 });
 
